@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác Nhận Thông Tin Đặt Hàng - TECNO-IP</title>
+    <style>
+        /* --- GIAO DIỆN CHUNG --- */
+        html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f6f9; color: #333; }
+        
+        .header-banner { background: linear-gradient(to bottom, #ffffff 0%, #b3d1ff 30%, #3b82f6 70%, #0052cc 100%); padding: 15px 0; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .banner-logo { margin: 0; color: #ffffff; font-style: italic; font-weight: bold; font-size: 26px; letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+
+        .checkout-container { max-width: 1000px; margin: 30px auto; padding: 0 20px; display: flex; gap: 25px; box-sizing: border-box; }
+        
+        /* --- CỘT TRÁI: FORM NHẬP THÔNG TIN --- */
+        .form-billing-section { flex: 6; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .form-billing-section h2 { margin-top: 0; font-size: 20px; color: #333; border-left: 4px solid #fd6e1d; padding-left: 10px; margin-bottom: 20px; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 15px; outline: none; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #fd6e1d; }
+        
+        .error-message { color: #d70018; font-size: 13px; margin-top: 5px; display: none; font-weight: 500; }
+
+        /* --- CỘT PHẢI: THÔNG TIN ĐƠN HÀNG --- */
+        .order-summary-section { flex: 4; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); height: fit-content; }
+        .order-summary-section h2 { margin-top: 0; font-size: 20px; color: #333; border-left: 4px solid #0052cc; padding-left: 10px; margin-bottom: 20px; }
+        
+        /* CSS cho danh sách sản phẩm tóm tắt */
+        .checkout-cart-list { max-height: 280px; overflow-y: auto; padding-right: 5px; margin-bottom: 15px; border-bottom: 1px dashed #ddd; }
+        .checkout-item-box { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+        .checkout-item-box:last-child { border-bottom: none; }
+        .checkout-item-box img { width: 45px; height: 45px; object-fit: cover; border-radius: 4px; border: 1px solid #eee; }
+        .checkout-item-details { flex: 1; font-size: 13px; }
+        .checkout-item-details h4 { margin: 0 0 3px 0; font-size: 14px; color: #222; }
+        .checkout-item-details p { margin: 0; color: #666; font-size: 12px; }
+        .checkout-item-price { font-size: 13px; font-weight: bold; text-align: right; color: #333; }
+
+        .total-price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding-top: 5px; }
+        .total-price-row .total-label { font-size: 16px; font-weight: bold; }
+        .total-price-row .total-value { color: #d70018; font-size: 22px; font-weight: bold; }
+
+        .btn-submit-order { background-color: #fd6e1d; color: white; border: none; border-radius: 4px; padding: 15px; width: 100%; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; transition: background 0.2s; text-align: center; }
+        .btn-submit-order:hover { background-color: #e0560d; }
+        .btn-submit-order:active { transform: scale(0.99); }
+
+        .btn-back { display: block; text-align: center; margin-top: 15px; color: #0052cc; text-decoration: none; font-size: 14px; }
+        .btn-back:hover { text-decoration: underline; }
+
+        .footer { background: #0052cc; padding: 15px 0; text-align: center; color: #fff; font-size: 14px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-banner">
+        <h2 class="banner-logo">TECNO-IP PREMIUM STORE</h2>
+    </div>
+
+    <div class="checkout-container">
+        <div class="form-billing-section">
+            <h2>THÔNG TIN ĐẶT HÀNG</h2>
+            <form id="checkoutForm" onsubmit="submitForm(event)">
+                
+                <div class="form-group">
+                    <label for="fullname">Họ và tên khách hàng *</label>
+                    <input type="text" id="fullname" placeholder="Nhập đầy đủ họ và tên (Ví dụ: Nguyen Van A)" required>
+                    <div id="name-error" class="error-message">Họ tên chỉ được điền chữ, không chứa số hoặc ký tự đặc biệt!</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Số điện thoại di động *</label>
+                    <input type="text" id="phone" placeholder="Nhập số điện thoại (Ví dụ: 0912345678)" required>
+                    <div id="phone-error" class="error-message">Số điện thoại không hợp lệ! Vui lòng chỉ điền số (đủ 10 chữ số và không chứa chữ).</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Địa chỉ Email (Không bắt buộc)</label>
+                    <input type="email" id="email" placeholder="Ví dụ: nguyenvan@gmail.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="delivery-method">Hình thức nhận hàng *</label>
+                    <select id="delivery-method" onchange="toggleAddressField()">
+                        <option value="Chuyển phát tận nơi">Giao hàng tận nơi (Ship COD)</option>
+                        <option value="Nhận tại cửa hàng">Nhận tại cửa hàng TECNO-IP</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="address-group">
+                    <label for="address">Địa chỉ giao hàng đầy đủ *</label>
+                    <textarea id="address" rows="3" placeholder="Số nhà/tên đường phường xã quận huyện tỉnh thành phố (Không gõ dấu phẩy hoặc dấu chấm)" required></textarea>
+                    <div id="address-error" class="error-message">Địa chỉ không được chứa ký tự đặc biệt (ngoại trừ dấu gạch chéo /). Vui lòng không gõ dấu phẩy (,) hoặc dấu chấm (.).</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="note">Ghi chú đơn hàng khác</label>
+                    <textarea id="note" rows="2" placeholder="Yêu cầu khác (Ví dụ: giao giờ hành chính, gọi trước khi đến...)"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit-order">XÁC NHẬN HOÀN TẤT ĐƠN HÀNG</button>
+                <a href="gio-hang.html" class="btn-back">← Quay lại chỉnh sửa giỏ hàng</a>
+            </form>
+        </div>
+
+        <div class="order-summary-section">
+            <h2>TÓM TẮT ĐƠN HÀNG</h2>
+            
+            <div class="checkout-cart-list" id="checkoutCartContainer">
+                </div>
+
+            <div class="total-price-row">
+                <span class="total-label">TỔNG THANH TOÁN:</span>
+                <span class="total-value" id="summary-total">0đ</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 TECNO-IP Store - Bảo mật thông tin khách hàng tuyệt đối</p>
+    </div>
+
+    <script>
+        // 1. Tự động lấy toàn bộ danh sách giỏ hàng tự localStorage khi load trang
+        window.onload = function() {
+            const rawCart = localStorage.getItem('fullCart');
+            
+            if (!rawCart || JSON.parse(rawCart).length === 0) {
+                alert("Giỏ hàng trống hoặc không tìm thấy dữ liệu! Vui lòng chọn sản phẩm.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            const cartList = JSON.parse(rawCart);
+            let container = document.getElementById('checkoutCartContainer');
+            container.innerHTML = "";
+            let totalAmount = 0;
+
+            cartList.forEach(item => {
+                let itemTotal = item.price * item.qty;
+                totalAmount += itemTotal;
+
+                // Render từng sản phẩm ra cột tóm tắt bên phải
+                container.innerHTML += `
+                    <div class="checkout-item-box">
+                        <img src="${item.imgUrl}" alt="${item.name}">
+                        <div class="checkout-item-details">
+                            <h4>${item.name}</h4>
+                            <p>Bản: ${item.capacity} | Màu: ${item.color}</p>
+                            <p>SL: <strong>${item.qty}</strong> x ${item.price.toLocaleString('vi-VN')}đ</p>
+                        </div>
+                        <div class="checkout-item-price">
+                            ${itemTotal.toLocaleString('vi-VN')}đ
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Hiển thị tổng số tiền của toàn bộ giỏ hàng
+            document.getElementById('summary-total').innerText = totalAmount.toLocaleString('vi-VN') + "đ";
+        };
+
+        // 2. Ẩn hiện ô nhập địa chỉ tùy theo phương thức nhận hàng
+        function toggleAddressField() {
+            let method = document.getElementById('delivery-method').value;
+            let addressGroup = document.getElementById('address-group');
+            let addressInput = document.getElementById('address');
+
+            if (method === "Nhận tại cửa hàng") {
+                addressGroup.style.display = "none";
+                addressInput.removeAttribute('required');
+            } else {
+                addressGroup.style.display = "block";
+                addressInput.setAttribute('required', 'required');
+            }
+        }
+
+        // 3. Kiểm tra dữ liệu đầu vào bằng Regex nghiêm ngặt
+        function submitForm(event) {
+            event.preventDefault();
+
+            let fullname = document.getElementById('fullname').value.trim();
+            let phone = document.getElementById('phone').value.trim();
+            let method = document.getElementById('delivery-method').value;
+            let address = document.getElementById('address').value.trim();
+
+            // Reset ẩn các thông báo lỗi cũ trước đó
+            document.getElementById('name-error').style.display = "none";
+            document.getElementById('phone-error').style.display = "none";
+            document.getElementById('address-error').style.display = "none";
+
+            let isValid = true;
+
+            // KIỂM TRA TÊN: Chỉ chữ và khoảng trắng (Không số, không kí tự đặc biệt)
+            let nameRegex = /^[a-zA-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂÂÊÔƠƯưăâêôơư\s]+$/;
+            if (!nameRegex.test(fullname)) {
+                document.getElementById('name-error').style.display = "block";
+                isValid = false;
+            }
+
+            // KIỂM TRA SĐT: Đúng 10 chữ số, không chứa chữ hay kí tự lạ
+            let phoneRegex = /^[0-9]{10}$/;
+            if (!phoneRegex.test(phone)) {
+                document.getElementById('phone-error').style.display = "block";
+                isValid = false;
+            }
+
+            // KIỂM TRA ĐỊA CHỈ: Chỉ cho chữ, số, dấu gạch chéo / và khoảng trắng (Cấm gõ dấu chấm, phẩy)
+            if (method === "Chuyển phát tận nơi") {
+                let addressRegex = /^[a-zA-Z0-9ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠàáâãèéêìíòóôõùúăđĩũơƯĂÂÊÔƠƯưăâêôơư\/\s]+$/;
+                if (!addressRegex.test(address)) {
+                    document.getElementById('address-error').style.display = "block";
+                    isValid = false;
+                }
+            }
+
+            // Nếu tất cả thông tin hợp lệ -> Tiến hành lưu tên khách hàng và chuyển hướng sang trang hoàn tất đơn hàng thành công chung
+            if (isValid) {
+                localStorage.setItem('customerName', fullname);
+                
+                // Ở đây bạn có thể dẫn tới trang thông báo đặt hàng thành công của bạn (Ví dụ: success.html)
+                window.location.href = "SS gio-hang.html"; 
+            }
+        }
+    </script>
+</body>
+</html>

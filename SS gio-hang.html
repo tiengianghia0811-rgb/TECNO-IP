@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt Hàng Thành Công - TECNO-IP</title>
+    <style>
+        /* --- CẤU HÌNH TỔNG QUAN --- */
+        html, body { height: 100%; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background-color: #f4f6fa; color: #333; display: flex; flex-direction: column; align-items: center; }
+
+        /* --- NÚT BACK HOME GÓC TRÊN TRÁI --- */
+        .back-home-corner {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            width: 40px;
+            height: 40px;
+            background-color: #ffffff;
+            color: #0052cc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 10000; /* Luôn nổi lên trên cùng */
+            transition: all 0.2s ease;
+        }
+        .back-home-corner:hover {
+            background-color: #0052cc;
+            color: #ffffff;
+            transform: scale(1.1);
+        }
+        .back-home-corner:active {
+            transform: scale(0.95);
+        }
+
+        /* --- BANNER --- */
+        .detail-header-banner { background: linear-gradient(to bottom, #ffffff 0%, #b3d1ff 30%, #3b82f6 70%, #0052cc 100%); padding: 15px 0; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); width: 100%; }
+        .banner-logo { margin: 0; color: #ffffff; font-style: italic; font-weight: bold; font-size: 26px; letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+
+        /* --- KHUNG THÔNG BÁO CHÍNH --- */
+        .success-container { max-width: 600px; width: 90%; background-color: #ffffff; margin: 50px auto; padding: 40px 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center; box-sizing: border-box; }
+        
+        /* Icon tích xanh thành công */
+        .success-icon { width: 80px; height: 80px; background-color: #2ecc71; color: white; font-size: 45px; line-height: 80px; border-radius: 50%; display: inline-block; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3); }
+
+        .success-title { color: #2ecc71; font-size: 26px; font-weight: bold; margin: 0 0 15px 0; }
+        .success-message { font-size: 16px; color: #555; line-height: 1.6; margin-bottom: 30px; }
+        .order-number { font-weight: bold; color: #0052cc; background-color: #e6f0ff; padding: 4px 8px; border-radius: 4px; }
+
+        /* --- NÚT HÀNH ĐỘNG --- */
+        .btn-group { display: flex; gap: 15px; justify-content: center; }
+        .btn { padding: 12px 24px; font-size: 15px; font-weight: bold; border-radius: 4px; cursor: pointer; text-decoration: none; transition: all 0.2s; box-sizing: border-box; }
+        
+        .btn-home { background-color: #fd6e1d; color: white; border: none; }
+        .btn-home:hover { background-color: #e55a0b; }
+        
+        .btn-back { background-color: #fff; color: #333; border: 1px solid #ccc; }
+        .btn-back:hover { background-color: #eee; border-color: #999; }
+
+        .btn:active { transform: scale(0.98); }
+
+        /* --- FOOTER --- */
+        .detail-footer { background: linear-gradient(to bottom, #0052cc 0%, #0052cc 30%, #b3d1ff 70%, #ffffff 100%); padding: 25px 0; text-align: center; color: #111; font-size: 14px; font-weight: 500; margin-top: auto; box-shadow: 0 -2px 8px rgba(0,0,0,0.05); width: 100%; }
+        .detail-footer p { margin: 0; }
+    </style>
+</head>
+<body>
+
+    <a href="javascript:void(0);" onclick="clearOrder('index.html')" class="back-home-corner" title="Về trang chủ">❮</a>
+
+    <div class="detail-header-banner">
+        <h2 class="banner-logo">TECNO-IP PREMIUM STORE</h2>
+    </div>
+
+    <div class="success-container">
+        <div class="success-icon">✓</div>
+        <h1 class="success-title">ĐẶT HÀNG THÀNH CÔNG!</h1>
+        <p class="success-message">
+            Cảm ơn <strong id="customer-display">bạn</strong> đã tin tưởng mua sắm tại <strong>TECNO-IP</strong>.<br>
+            Mã đơn hàng của bạn là: <span class="order-number" id="order-code">TIP-6868</span>.<br>
+            <strong>Dự kiến nhận hàng: <span id="delivery-date-display">...</span></strong><br>
+            Nhân viên hệ thống sẽ liên hệ với bạn trong thời gian sớm nhất.
+        </p>
+        
+        <div class="btn-group">
+            <a href="javascript:void(0);" onclick="clearOrder('index.html')" class="btn btn-back">Tiếp tục mua sắm</a>
+            <a href="javascript:void(0);" onclick="clearOrder('index.html')" class="btn btn-home">Về trang chủ</a>
+        </div>
+    </div>
+
+    <div class="detail-footer">
+        <p>© 2026 TECNO-IP - Hệ thống phân phối điện thoại Tecno chính hãng tại Việt Nam</p>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // Lấy họ tên khách hàng từ localStorage
+            const customerName = localStorage.getItem('customerName');
+            
+            // Tự động tính ngày dự kiến nhận hàng (Mặc định 3 ngày sau kể từ ngày đặt)
+            let defaultDate = new Date();
+            defaultDate.setDate(defaultDate.getDate() + 3);
+            document.getElementById('delivery-date-display').innerText = defaultDate.toLocaleDateString('vi-VN');
+
+            // Hiển thị tên khách hàng nếu có dữ liệu hợp lệ
+            if (customerName) {
+                document.getElementById('customer-display').innerText = customerName;
+            }
+
+            // Tạo mã đơn hàng ngẫu nhiên gồm 6 chữ số ngẫu nhiên
+            let randomNumber = Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('order-code').innerText = 'TIP-' + randomNumber;
+        };
+
+        // Hàm xóa giỏ hàng hiện tại và dọn dẹp các thông tin rác sau khi mua thành công
+        function clearOrder(targetUrl) {
+            localStorage.removeItem('fullCart'); // Xóa toàn bộ sản phẩm trong giỏ hàng chính
+            localStorage.removeItem('tempOrder'); // Xóa đơn hàng tạm
+            localStorage.removeItem('customerName'); // Xóa tên khách hàng lưu trữ tạm
+            
+            // Chuyển hướng về trang chủ hoặc trang đích mong muốn
+            window.location.href = targetUrl;
+        }
+    </script>
+</body>
+</html>

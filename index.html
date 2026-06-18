@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECNO-IP - Tecno Phone</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS CŨ CỦA BẠN */
+        .cart-item-element {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #eee;
+        }
+        .cart-item-element img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .cart-item-info {
+            flex: 1;
+            font-size: 13px;
+        }
+        .cart-item-info h4 {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            color: #333;
+        }
+        .cart-item-info p {
+            margin: 0;
+            color: #666;
+        }
+
+        /* --- PHẦN CSS MỚI --- */
+        .product-card {
+            position: relative; 
+            transition: all 0.3s ease; /* Thêm hiệu ứng chuyển động mượt */
+            background-color: #fff; /* Đảm bảo có nền trắng */
+            border-radius: 8px; /* Bo góc mặc định */
+        }
+        
+        .sold-count {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        
+        .hot-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* ========================================= */
+        /* HIỆU ỨNG VIỀN LỬA CHUYỂN ĐỘNG CHO SP HOT  */
+        /* ========================================= */
+        .product-card.is-hot {
+            border: none; /* Xóa viền tĩnh cũ */
+            z-index: 1;
+        }
+
+        /* Tạo lớp màu gradient chuyển động chìm phía sau */
+        .product-card.is-hot::before,
+        .product-card.is-hot::after {
+            content: '';
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px; /* Độ dày của viền lửa */
+            background: linear-gradient(45deg, #ff0000, #ff5a00, #ffb300, #ff5a00, #ff0000);
+            background-size: 400%;
+            z-index: -1;
+            border-radius: 10px;
+            animation: fireBorderAnim 3s linear infinite; /* Chuyển động liên tục 3s */
+        }
+
+        /* Tạo lớp tỏa sáng ra bên ngoài (Glow effect) */
+        .product-card.is-hot::after {
+            filter: blur(12px);
+            opacity: 0.8;
+        }
+
+        /* HIỆU ỨNG NÚT MUA NGAY RỰC LỬA */
+        .product-card.is-hot .btn-buy-now {
+            background: linear-gradient(45deg, #ff0000, #ff5a00, #ffb300, #ff5a00, #ff0000) !important;
+            background-size: 400% 100% !important;
+            color: white !important;
+            border: none !important;
+            font-weight: bold !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 15px rgba(255, 90, 0, 0.9) !important;
+            animation: fireBorderAnim 3s linear infinite !important; /* Dùng chung hiệu ứng chuyển động cuộn lửa */
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+        }
+
+        @keyframes fireBorderAnim {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* ========================================= */
+
+        /* Popup */
+        #sales-toast {
+            position: fixed;
+            bottom: 20px;
+            left: -400px;
+            width: 320px;
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: left 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 9999;
+            border-left: 5px solid #3498db;
+        }
+        #sales-toast.show { left: 20px; }
+        #sales-toast img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; }
+        .toast-info { flex: 1; }
+        .toast-info p { margin: 0; font-size: 13px; color: #333; line-height: 1.4; }
+        .toast-info .buyer { font-weight: bold; color: #2980b9; }
+        .toast-close { position: absolute; top: 5px; right: 10px; cursor: pointer; color: #999; font-size: 16px; }
+        .toast-close:hover { color: #e74c3c; }
+
+        /* MODAL PHẦN THANH TOÁN VÀ LỊCH SỬ MỚI THÊM */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 10005;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        }
+        .modal-box h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            font-size: 20px;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 22px;
+            cursor: pointer;
+            color: #999;
+        }
+        .close-btn:hover { color: #e74c3c; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #333;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .btn-submit {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover { background: #27ae60; }
+        .invoice-card {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <img src="assets/hinh anh/Banner image/logo (1).png" alt="Logo TECNO">
+            </div>
+
+            <div class="search-box">
+                <input type="text"
+                       id="searchInput"
+                       placeholder="Tìm kiếm sản phẩm..."
+                       onkeyup="searchProduct()">
+                <div id="searchResults"></div>
+            </div>
+
+            <div class="header-icons">
+                <span class="icon-btn">
+                    <i class="user-icon">👤</i> <a href="login.html">Đăng nhập</a>
+                </span>
+                <span class="icon-btn" onclick="toggleCart()">
+                    <i class="cart-icon">🛒</i> Giỏ hàng (<span class="count">0</span>)
+                </span>
+                <span class="location-btn">
+                    📍 Hồ Chí Minh ❯
+                </span>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <a href="#" class="nav-item">📱 Điện thoại</a>
+            <a href="#" class="nav-item">💻 Tablet</a>
+            <a href="#" class="nav-item">🎧 Phụ kiện ▾</a>
+            <a href="#" class="nav-item">⚙️ Linh kiện thay thế ▾</a>
+            <a href="#" class="nav-item">🔄 Máy cũ, Thu cũ ▾</a>
+            <a href="javascript:void(0)" class="nav-item" onclick="toggleHistory()">🧾 Lịch sử ▾</a>
+        </nav>
+
+        <div class="ticker-container">
+            <div class="ticker-text">
+                📢 Chào mừng đến với TECNO-IP • Giảm giá đến 25% • Miễn phí giao hàng toàn quốc • Bảo hành chính hãng • TECNO Phantom V Fold đang mở bán 🔥
+            </div>
+        </div>
+    </header>
+
+    <div class="banner-container">
+        <div class="banner-wrapper" id="bannerWrapper">
+            <img src="assets/hinh anh/Banner image/Spark go 3.png" alt="Banner Khuyến Mãi 1">
+            <img src="assets/hinh anh/Banner image/TECNO-POVA-6-Pro-5G.png" alt="Banner Khuyến Mãi 2">
+            <img src="assets/hinh anh/Banner image/Tecno camon 30s.png" alt="Banner Khuyến Mãi 3">
+        </div>
+        
+        <button class="slide-btn prev" onclick="moveSlide(-1)">❮</button>
+        <button class="slide-btn next" onclick="moveSlide(1)">❯</button>
+        
+        <div class="slide-dots">
+            <span class="dot active" onclick="currentSlide(0)"></span>
+            <span class="dot" onclick="currentSlide(1)"></span>
+            <span class="dot" onclick="currentSlide(2)"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <main class="products-grid" id="productGrid">
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 15%</div>
+                <img src="assets/hinh anh/Product/spark/TECNO Spark 10/spark 10 cắt.png" alt="TECNO Spark 10">
+                <h3>TECNO Spark 10</h3>
+                <p><span class="new-price">2.690.000đ</span> <span class="old-price">3.165.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO SPARK 10.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Spark 10', 2690000, 'assets/hinh anh/Product/spark/TECNO Spark 10/spark 10 cắt.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 25%</div>
+                <img src="assets/hinh anh/Product/spark/TECNO Spark 20/spark 20.png" alt="TECNO Spark 20">
+                <h3>TECNO Spark 20</h3>
+                <p><span class="new-price">3.290.000đ</span> <span class="old-price">4.385.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO SPARK 20.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Spark 20', 3290000, 'assets/hinh anh/Product/spark/TECNO Spark 20/spark 20.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 12%</div>
+                <img src="assets/hinh anh/Product/spark/TECNO Spark 30/tecno-spark-30-pro-bumblebee.jpg" alt="TECNO Spark 30">
+                <h3>TECNO Spark 30</h3>
+                <p><span class="new-price">3.590.000đ</span> <span class="old-price">4.080.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO SPARK 30.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Spark 30', 3590000, 'assets/hinh anh/Product/spark/TECNO Spark 30/tecno-spark-30-pro-bumblebee.jpg')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 15%</div>
+                <img src="assets/hinh anh/Product/spark/TECNO Spark 40/tecno-spark-40-den.jpg" alt="TECNO Spark 40">
+                <h3>TECNO Spark 40</h3>
+                <p><span class="new-price">3.990.000đ</span> <span class="old-price">4.695.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO SPARK 40.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Spark 40', 3990000, 'assets/hinh anh/Product/spark/TECNO Spark 40/tecno-spark-40-den.jpg')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 10%</div>
+                <img src="assets/hinh anh/Product/spark/TECNO Spark 50/tecno-spark-50-chinh-hang-1.jpg" alt="TECNO Spark 50">
+                <h3>TECNO Spark 50</h3>
+                <p><span class="new-price">4.490.000đ</span> <span class="old-price">4.990.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO SPARK 50.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Spark 50', 4490000, 'assets/hinh anh/Product/spark/TECNO Spark 50/tecno-spark-50-chinh-hang-1.jpg')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 10%</div>
+                <img src="assets/hinh anh/Product/pova/pova_thuong/tecno_pova_5/tecno-pova-5-x-free-fire-den.png" alt="TECNO Pova 5">
+                <h3>TECNO Pova 5</h3>
+                <p><span class="new-price">3.690.000đ</span> <span class="old-price">4.100.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO POVA 5.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Pova 5', 3690000, 'assets/hinh anh/Product/pova/pova_thuong/tecno_pova_5/tecno-pova-5-x-free-fire-den.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 8%</div>
+                <img src="assets/hinh anh/Product/pova/pova_thuong/tecno_pova_6/tecno-pova-6-den-01.png" alt="TECNO Pova 6">
+                <h3>TECNO Pova 6</h3>
+                <p><span class="new-price">4.990.000đ</span> <span class="old-price">5.420.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO POVA 6.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Pova 6', 4990000, 'assets/hinh anh/Product/pova/pova_thuong/tecno_pova_6/tecno-pova-6-den-01.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 12%</div>
+                <img src="assets/hinh anh/Product/pova/pova_thuong/tecno_pova_7/tecno-pova-7-4g-hyper-titan.png" alt="TECNO Pova 7">
+                <h3>TECNO Pova 7</h3>
+                <p><span class="new-price">5.990.000đ</span> <span class="old-price">6.800.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO POVA 7.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Pova 7', 5990000, 'assets/hinh anh/Product/pova/pova_thuong/tecno_pova_7/tecno-pova-7-4g-hyper-titan.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 20%</div>
+                <img src="assets/hinh anh/Product/camon/Camon 30/camon 30.png" alt="TECNO Camon 30">
+                <h3>TECNO Camon 30</h3>
+                <p><span class="new-price">5.490.000đ</span> <span class="old-price">6.860.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO CAMON 30.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Camon 30', 5490000, 'assets/hinh anh/Product/camon/Camon 30/camon 30.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 15%</div>
+                <img src="assets/hinh anh/Product/camon/TECNO CAMON 40/tecno-camon-40-den-thien-ha_preview_rev_1.png" alt="TECNO Camon 40">
+                <h3>TECNO Camon 40</h3>
+                <p><span class="new-price">6.990.000đ</span> <span class="old-price">8.220.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO CAMON 40.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Camon 40', 6990000, 'assets/hinh anh/Product/camon/TECNO CAMON 40/tecno-camon-40-trang-song-bang.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+
+            <div class="card product-card">
+                <div class="discount-badge">Giảm 18%</div>
+                <img src="assets/hinh anh/Product/camon/TECNO CAMON 50/Tecno-Camon-50-Series-ra-mat-2.png" alt="TECNO Camon 50">
+                <h3>TECNO Camon 50</h3>
+                <p><span class="new-price">8.990.000đ</span> <span class="old-price">10.960.000đ</span></p>
+                <div class="card-buttons-group">
+                    <button class="btn-buy-now" onclick="window.location.href='San pham/TECNO CAMON 50.html'">Mua Ngay</button>
+                    <button class="btn-add-cart" onclick="add('TECNO Camon 50', 8990000, 'assets/hinh anh/Product/camon/TECNO CAMON 50/Tecno-Camon-50-Series-ra-mat-2.png')" title="Thêm vào giỏ hàng">🛒</button>
+                </div>
+            </div>
+        </main>
+
+        <aside class="cart" id="cartSection">
+            <h2>Giỏ Hàng (<span class="count">0</span>)</h2>
+            <div id="items"></div>
+            <p style="margin-top: 15px; font-size: 18px;">Tổng: <strong id="total" style="color: #e74c3c;">0 đ</strong></p>
+            
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button onclick="pay()" style="background: #3498db; color: white; border: none; padding: 10px; flex: 1; cursor: pointer; border-radius: 5px; font-weight: bold;">Thanh Toán</button>
+                <button onclick="cancelCart()" style="background: #e74c3c; color: white; border: none; padding: 10px; flex: 1; cursor: pointer; border-radius: 5px; font-weight: bold;">Hủy Đơn</button>
+            </div>
+        </aside>
+    </div>
+
+    <div id="checkoutModal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="close-btn" onclick="document.getElementById('checkoutModal').style.display='none'">✖</span>
+            <h3>Thông Tin Đặt Hàng</h3>
+            <form id="checkoutForm" onsubmit="confirmOrder(event)">
+                <div class="form-group">
+                    <label>Họ và tên khách hàng:</label>
+                    <input type="text" id="cusName" placeholder="Nhập tên của bạn..." required>
+                </div>
+                <div class="form-group">
+                    <label>Số điện thoại nhận hàng:</label>
+                    <input type="tel" id="cusPhone" placeholder="Nhập số điện thoại..." required>
+                </div>
+                <div class="form-group">
+                    <label>Địa chỉ nhận hàng chi tiết:</label>
+                    <textarea id="cusAddress" rows="3" placeholder="Số nhà, tên đường, xã/phường, quận/huyện..." required></textarea>
+                </div>
+                <div style="margin: 15px 0; font-size: 15px; color:#555;">
+                    Thành tiền cần thanh toán: <strong id="modalTotal" style="color: #e74c3c;">0đ</strong>
+                </div>
+                <button type="submit" class="btn-submit">XÁC NHẬN ĐẶT HÀNG</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="historyModal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 600px;">
+            <span class="close-btn" onclick="document.getElementById('historyModal').style.display='none'">✖</span>
+            <h3>🧾 Lịch Sử Đơn Hàng & Hóa Đơn</h3>
+            <div id="historyItems" style="margin-top: 15px;">
+                </div>
+        </div>
+    </div>
+
+    <div id="sales-toast"></div>
+
+    <div class="social-sidebar">
+        <a href="https://www.facebook.com/TECNOMobileVietnam/?locale=vi_VN" class="social-icon fb" title="Facebook">Fb</a>
+        <a href="https://zalo.me/4356715246354370595" class="social-icon zalo" title="Zalo">Zalo</a>
+        <a href="https://www.youtube.com/c/TECNOMobile" class="social-icon yt" title="Youtube">YT</a>
+        <a href="https://www.tecno-mobile.com/vn/" class="social-icon tecno" title="Tecno Home">Tecno</a>
+        <a href="https://www.tiktok.com/@tecnovietnam" class="social-icon tiktok" title="TikTok">Tik</a>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>Sản Phẩm</h4>
+                <a href="#">CAMON</a>
+                <a href="#">POVA</a>
+                <a href="#">SPARK</a>
+                <a href="#">Phụ kiện</a>
+            </div>
+            <div class="footer-col">
+                <h4>Hỗ Trợ</h4>
+                <a href="https://www.tecno-mobile.com/vn/faq/">Câu hỏi thường gặp</a>
+                <a href="https://www.tecno-mobile.com/vn/faq/">Tải xuống</a>
+                <a href="https://www.tecno-mobile.com/vn/carlcare/">Carlcare</a>
+                <a href="https://www.tecno-mobile.com/vn/warranty/">Kiểm tra bảo hành</a>
+                <a href="https://d13pvy8xd75yde.cloudfront.net/global/download/chinh_sach_bao_hanh_TECNO.pdf">Chính sách bảo hành</a>
+            </div>
+            <div class="footer-col">
+                <h4>Về TECNO</h4>
+                <a href="https://tecno-mobile.com" target="_blank">Về chúng tôi</a>
+                <a href="https://www.tecno-mobile.com/vn/news/">Tin tức</a>
+                <a href="https://tecno-mobile.com" target="_blank">Contact Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Dịch Vụ & Ứng Dụng</h4>
+                <a href="https://www.tecno-mobile.com/vn/hios/">HIOS</a>
+            </div>
+            <div class="footer-col brand-side">
+                <h4 class="brand-logo-tecno">TECNO</h4>
+            </div>
+        </div>
+        <div class="footer-copyright">
+            <div class="copyright-container">
+                <div class="copyright-links">
+                    <a href="https://www.tecno-mobile.com/vn/privacy-policy/">Chính sách bảo mật</a> <span class="divider">|</span>
+                    <a href="https://www.tecno-mobile.com/vn/terms-of-use/">Điều khoản sử dụng</a> <span class="divider">|</span>
+                    <a href="#">Sơ đồ web</a> <span class="divider">|</span>
+                    <span class="country-tag" style="color: #ccc; margin-left: 10px;">⭐️Vietnam</span>
+                </div>
+                <p class="copyright-text" style="color: #888; margin-top: 10px;">©2018-2026 TECNO Mobile</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // CODE CŨ: XỬ LÝ GIỎ HÀNG
+        let cart = [];
+        let currentTotalValue = 0; // Lưu biến tính tổng tiền tiện sử dụng
+
+        function add(name, price, imgUrl) {
+            let item = cart.find(p => p.name === name);
+            if (item) {
+                item.qty += 1;
+            } else {
+                cart.push({
+                    name: name,
+                    price: price,
+                    imgUrl: imgUrl,
+                    qty: 1,
+                    capacity: name.includes("Camon") ? "256GB / 8GB RAM" : "128GB / 8GB RAM",
+                    color: "Tiêu chuẩn"
+                });
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            let itemsContainer = document.getElementById("items");
+            itemsContainer.innerHTML = "";
+            currentTotalValue = 0;
+            let count = 0;
+
+            cart.forEach(item => {
+                currentTotalValue += item.price * item.qty;
+                count += item.qty;
+
+                itemsContainer.innerHTML += `
+                    <div class="cart-item-element">
+                        <img src="${item.imgUrl}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <h4>${item.name}</h4>
+                            <p>Giá: ${(item.price).toLocaleString('vi-VN')}đ</p>
+                            <p>Số lượng: <strong>${item.qty}</strong></p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("total").innerText = currentTotalValue.toLocaleString('vi-VN') + " đ";
+            
+            let countElements = document.querySelectorAll(".count");
+            countElements.forEach(el => el.innerText = count);
+        }
+
+        function cancelCart() {
+            cart = [];
+            renderCart();
+        }
+
+        // THAY ĐỔI: Hàm Thanh Toán mở Hộp thoại nhập thông tin trực tiếp
+        function pay() {
+            if (cart.length === 0) {
+                alert("Giỏ hàng của bạn đang trống!");
+                return;
+            }
+            // Hiển thị giá tiền sang hộp thoại xác nhận thanh toán
+            document.getElementById("modalTotal").innerText = currentTotalValue.toLocaleString('vi-VN') + " đ";
+            // Bật modal điền thông tin
+            document.getElementById("checkoutModal").style.display = "flex";
+        }
+        
+        // THÊM MỚI: Xử lý lưu hóa đơn khi bấm đặt hàng thành công
+        function confirmOrder(event) {
+            event.preventDefault(); // Ngăn trình duyệt tải lại trang
+
+            let name = document.getElementById("cusName").value.trim();
+            let phone = document.getElementById("cusPhone").value.trim();
+            let address = document.getElementById("cusAddress").value.trim();
+
+            // Tạo cấu trúc một hóa đơn hoàn chỉnh
+            let newOrder = {
+                orderId: "HD" + Math.floor(100000 + Math.random() * 900000),
+                time: new Date().toLocaleString('vi-VN'),
+                customer: { name: name, phone: phone, address: address },
+                items: [...cart], // Copy mảng giỏ hàng hiện tại
+                total: currentTotalValue
+            };
+
+            // Lấy danh sách lịch sử cũ trong localStorage (nếu có)
+            let currentHistory = JSON.parse(localStorage.getItem("orderHistory")) || [];
+            currentHistory.unshift(newOrder); // Đẩy hóa đơn mới lên đầu danh sách
+
+            // Lưu ngược lại vào localStorage
+            localStorage.setItem("orderHistory", JSON.stringify(currentHistory));
+
+            // Xóa sạch giỏ hàng và ẩn form đi
+            cart = [];
+            renderCart();
+            document.getElementById("checkoutForm").reset();
+            document.getElementById("checkoutModal").style.display = "none";
+
+            alert("🎉 Đặt hàng thành công! Bạn có thể bấm vào tab 'Lịch sử' để xem hóa đơn mua hàng.");
+        }
+
+        // THÊM MỚI: Đóng/mở và xử lý hiển thị giao diện danh sách hóa đơn lịch sử
+        function toggleHistory() {
+            let historyModal = document.getElementById("historyModal");
+            
+            if(historyModal.style.display === "flex") {
+                historyModal.style.display = "none";
+            } else {
+                historyModal.style.display = "flex";
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            let historyItemsContainer = document.getElementById("historyItems");
+            let orders = JSON.parse(localStorage.getItem("orderHistory")) || [];
+
+            if (orders.length === 0) {
+                historyItemsContainer.innerHTML = `<p style="text-align:center; color:#888;">Bạn chưa có lịch sử đơn hàng nào.</p>`;
+                return;
+            }
+
+            // Đổ dữ liệu hóa đơn ra HTML
+            historyItemsContainer.innerHTML = orders.map(order => `
+                <div class="invoice-card">
+                    <div style="display:flex; justify-content:space-between; border-bottom:1px solid #eee; padding-bottom:6px; margin-bottom:8px;">
+                        <strong style="color:#2980b9;">Mã Đơn: ${order.orderId}</strong>
+                        <span style="font-size:12px; color:#999;">${order.time}</span>
+                    </div>
+                    <div style="font-size:13px; margin-bottom:10px; color:#555;">
+                        <p style="margin:2px 0;"><strong>Khách hàng:</strong> ${order.customer.name} (${order.customer.phone})</p>
+                        <p style="margin:2px 0;"><strong>Địa chỉ:</strong> ${order.customer.address}</p>
+                    </div>
+                    <div style="border-bottom:1px dashed #eee; padding-bottom:6px; margin-bottom:6px;">
+                        ${order.items.map(item => `
+                            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+                                <span>📱 ${item.name} (x${item.qty})</span>
+                                <span>${(item.price * item.qty).toLocaleString('vi-VN')}đ</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="text-align:right; font-size:15px;">
+                        Tổng hóa đơn: <strong style="color:#e74c3c;">${order.total.toLocaleString('vi-VN')} đ</strong>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function toggleCart() {
+            let cartSec = document.getElementById("cartSection");
+            if(cartSec.style.display === "none" || cartSec.style.display === "") {
+                cartSec.style.display = "block";
+            } else {
+                cartSec.style.display = "none";
+            }
+        }
+
+        // ==========================================
+        // CODE MỚI: SỐ LƯỢNG BÁN CỐ ĐỊNH (CAMON 40 CAO NHẤT), ĐẨY LÊN ĐẦU VÀ POPUP
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            const productGrid = document.getElementById("productGrid");
+            const productCards = document.querySelectorAll(".product-card");
+            let maxSales = 0;
+            let hotProductCard = null;
+            const productDataList = [];
+
+            // Mảng số lượng bán cố định. Phần tử số 10 (ứng với Camon 40) đã được chỉnh thành 3500 chiếc (Lớn nhất).
+            const fixedSalesNumbers = [450, 890, 320, 510, 150, 780, 1200, 1100, 640, 3500, 420];
+
+            // 1. Áp dụng số lượng bán cố định cho từng sản phẩm
+            productCards.forEach((card, index) => {
+                const sales = fixedSalesNumbers[index] || 100; 
+                
+                const prodName = card.querySelector("h3").innerText;
+                const prodImg = card.querySelector("img").src;
+                
+                // Lưu danh sách data để dùng cho popup
+                productDataList.push({ name: prodName, img: prodImg, sales: sales });
+
+                // Hiển thị text đã bán
+                const salesDiv = document.createElement("div");
+                salesDiv.className = "sold-count";
+                salesDiv.innerHTML = `🔥 Đã bán: <strong>${sales.toLocaleString('vi-VN')}</strong> chiếc`;
+                const buttonsGroup = card.querySelector(".card-buttons-group");
+                card.insertBefore(salesDiv, buttonsGroup);
+
+                // Tìm sản phẩm có số lượng bán cao nhất (HOT NHẤT)
+                if (sales > maxSales) {
+                    maxSales = sales;
+                    hotProductCard = card;
+                }
+            });
+
+            // 2. Gắn nhãn HOT, tạo VIỀN LỬA CHUYỂN ĐỘNG, và ĐẨY LÊN ĐẦU TRANG cho sản phẩm bán chạy nhất
+            if (hotProductCard) {
+                // Gắn mác
+                const hotBadge = document.createElement("div");
+                hotBadge.className = "hot-badge";
+                hotBadge.innerText = "⭐ BÁN CHẠY NHẤT";
+                hotProductCard.appendChild(hotBadge);
+                
+                // Thêm class để tạo viền lửa nổi bật
+                hotProductCard.classList.add("is-hot");
+
+                // Cắt phần tử này ra và chèn lại vào vị trí đầu tiên trong danh sách lưới
+                productGrid.prepend(hotProductCard);
+            }
+
+            // 3. Xử lý Popup thông báo gợi ý mua hàng
+            const toast = document.getElementById("sales-toast");
+            const fakeNames = ["Nguyễn Văn A", "Trần Thị Lan", "Lê Hoàng Tuấn", "Phạm Minh Tâm", "Hoàng Bích Ngọc", "Vũ Minh Khang", "Đinh Văn Dũng"];
+            const fakeCities = ["Hà Nội", "TP.HCM", "Đà Nẵng", "Cần Thơ", "Bình Dương", "Đồng Nai", "Hải Phòng"];
+
+            function showSuggestPopup() {
+                const randomProduct = productDataList[Math.floor(Math.random() * productDataList.length)];
+                const randomName = fakeNames[Math.floor(Math.random() * fakeNames.length)];
+                const randomCity = fakeCities[Math.floor(Math.random() * fakeCities.length)];
+                const timeAgo = Math.floor(Math.random() * 59) + 1;
+
+                toast.innerHTML = `
+                    <span class="toast-close" onclick="document.getElementById('sales-toast').classList.remove('show')">✖</span>
+                    <img src="${randomProduct.img}" alt="${randomProduct.name}">
+                    <div class="toast-info">
+                        <p><span class="buyer">${randomName}</span> (từ ${randomCity})</p>
+                        <p>Vừa đặt mua <strong>${randomProduct.name}</strong></p>
+                        <p style="font-size: 11px; color: #888; margin-top: 4px;">${timeAgo} phút trước • Đã bán ${randomProduct.sales.toLocaleString('vi-VN')}</p>
+                    </div>
+                `;
+
+                toast.classList.add("show");
+                setTimeout(() => { toast.classList.remove("show"); }, 5000);
+            }
+
+            setTimeout(() => {
+                showSuggestPopup();
+                setInterval(showSuggestPopup, 15000);
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

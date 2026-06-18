@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - TECNO-IP PREMIUM STORE</title>
+    <style>
+        /* --- GIAO DIỆN CHUNG --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+
+        /* --- KHUNG ĐĂNG NHẬP --- */
+        .login-container { background: #ffffff; width: 100%; max-width: 430px; padding: 35px 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; }
+        
+        .brand-logo { color: #0052cc; font-style: italic; font-weight: bold; font-size: 24px; margin-bottom: 5px; letter-spacing: 0.5px; }
+        .login-title { font-size: 18px; color: #555; margin-bottom: 25px; font-weight: normal; }
+
+        /* --- ĐĂNG NHẬP MẠNG XÃ HỘI (SOCIAL LOGIN) --- */
+        .social-login-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+        
+        .btn-social { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; background: #fff; transition: background 0.2s, border-color 0.2s; color: #333; text-decoration: none; }
+        .btn-social:hover { background-color: #f9f9f9; border-color: #ccc; }
+        
+        /* Icon giả lập bằng ký tự/màu sắc (Bạn có thể thay bằng thẻ <img> chứa icon svg) */
+        .icon-google { color: #ea4335; font-weight: 900; }
+        .icon-facebook { color: #1877f2; font-weight: 900; }
+        .icon-apple { color: #000000; font-weight: 900; }
+
+        /* --- ĐƯỜNG NGĂN CÁCH HOẶC --- */
+        .separator { display: flex; align-items: center; text-align: center; color: #999; font-size: 13px; margin: 20px 0; }
+        .separator::before, .separator::after { content: ''; flex: 1; border-bottom: 1px solid #e0e0e0; }
+        .separator:not(:empty)::before { margin-right: .5em; }
+        .separator:not(:empty)::after { margin-left: .5em; }
+
+        /* --- FORM ĐĂNG NHẬP TRUYỀN THỐNG --- */
+        .form-group { text-align: left; margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #444; }
+        .form-group input { width: 100%; padding: 11px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; outline: none; transition: border 0.2s; }
+        .form-group input:focus { border-color: #0052cc; }
+
+        /* Các liên kết phụ trợ */
+        .form-options { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 20px; }
+        .remember-me { display: flex; align-items: center; gap: 5px; color: #555; cursor: pointer; }
+        .forgot-pass { color: #0052cc; text-decoration: none; }
+        .forgot-pass:hover { text-decoration: underline; }
+
+        /* Nút Đăng nhập chính */
+        .btn-submit-login { background-color: #fd6e1d; color: white; border: none; border-radius: 6px; padding: 13px; width: 100%; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn-submit-login:hover { background-color: #e0560d; }
+        .btn-submit-login:active { transform: scale(0.99); }
+
+        /* --- ĐĂNG KÝ TÀI KHOẢN MỚI --- */
+        .signup-redirect { margin-top: 25px; font-size: 14px; color: #666; }
+        .signup-redirect a { color: #0052cc; font-weight: bold; text-decoration: none; }
+        .signup-redirect a:hover { text-decoration: underline; }
+
+        .btn-back-home { display: inline-block; margin-top: 20px; color: #888; text-decoration: none; font-size: 13px; }
+        .btn-back-home:hover { color: #333; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="brand-logo">TECNO-IP STORE</div>
+        <div class="login-title">Chào mừng bạn đăng nhập hệ thống</div>
+
+        <div class="social-login-group">
+            <a href="javascript:void(0);" onclick="socialLogin('Google')" class="btn-social">
+                <span class="icon-google">G</span> Tiếp tục với Google (Gmail)
+            </a>
+            <a href="javascript:void(0);" onclick="socialLogin('Facebook')" class="btn-social">
+                <span class="icon-facebook">f</span> Tiếp tục với Facebook
+            </a>
+            <a href="javascript:void(0);" onclick="socialLogin('Apple')" class="btn-social">
+                <span class="icon-apple"></span> Tiếp tục với Apple ID
+            </a>
+        </div>
+
+        <div class="separator">Hoặc đăng nhập bằng Email</div>
+
+        <form id="loginForm" onsubmit="handleFormLogin(event)">
+            <div class="form-group">
+                <label for="loginEmail">Email hoặc Số điện thoại</label>
+                <input type="text" id="loginEmail" placeholder="Nhập tài khoản của bạn..." required>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">Mật khẩu</label>
+                <input type="password" id="loginPassword" placeholder="Nhập mật khẩu..." required>
+            </div>
+
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" id="rememberCheck"> Ghi nhớ đăng nhập
+                </label>
+                <a href="javascript:void(0);" onclick="alert('Tính năng này đang được cập nhật!')" class="forgot-pass">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="btn-submit-login">ĐĂNG NHẬP NAY</button>
+        </form>
+
+        <div class="signup-redirect">
+            Bạn chưa có tài khoản? <a href="javascript:void(0);" onclick="alert('Chức năng đăng ký đang phát triển!')">Đăng ký ngay</a>
+        </div>
+
+        <a href="index.html" class="btn-back-home">← Quay lại trang chủ mua sắm</a>
+    </div>
+
+    <script>
+        // 1. Hàm xử lý khi nhấn vào các nút mạng xã hội (Google, Facebook, Apple)
+        function socialLogin(platform) {
+            // Giả lập lưu tên người dùng tùy theo nền tảng họ chọn để kiểm tra tính năng liên kết dữ liệu
+            localStorage.setItem('customerName', "Khách hàng " + platform);
+            
+            // Thông báo giả lập đăng nhập thành công
+            alert("Đăng nhập thành công qua tài khoản " + platform + "!");
+            
+            // Chuyển hướng người dùng về trang chủ (index.html) sau khi login thành công
+            window.location.href = "index.html";
+        }
+
+        // 2. Hàm xử lý khi điền Form bằng tài khoản/mật khẩu thông thường
+        function handleFormLogin(event) {
+            event.preventDefault(); // Ngăn trang bị reload lại
+
+            let accountInput = document.getElementById('loginEmail').value.trim();
+            let passwordInput = document.getElementById('loginPassword').value.trim();
+
+            // Ở đây bạn có thể đặt điều kiện kiểm tra tài khoản (ví dụ tài khoản admin hoặc tài khoản bất kỳ)
+            // Tạm thời hệ thống sẽ chấp nhận mọi tài khoản để bạn chạy thử nghiệm giao diện:
+            
+            // Trích xuất lấy phần tên trước chữ @ của email làm tên hiển thị tạm thời
+            let displayName = accountInput.split('@')[0];
+            localStorage.setItem('customerName', displayName);
+
+            alert("Đăng nhập tài khoản thành công!");
+            
+            // Chuyển hướng về lại trang chủ mua sắm
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

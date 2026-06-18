@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Giỏ Hàng - TECNO-IP</title>
+    <style>
+        /* --- CẤU HÌNH GIAO DIỆN CHUNG --- */
+        html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f6fa; color: #333; }
+        
+        .header-banner { background: linear-gradient(to bottom, #ffffff 0%, #b3d1ff 30%, #3b82f6 70%, #0052cc 100%); padding: 15px 0; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .banner-logo { margin: 0; color: #ffffff; font-style: italic; font-weight: bold; font-size: 26px; letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; box-sizing: border-box; }
+        .cart-page-wrapper { background: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        
+        h1 { margin-top: 0; font-size: 24px; color: #111; border-left: 5px solid #0052cc; padding-left: 12px; margin-bottom: 25px; }
+
+        /* --- BẢNG GIỎ HÀNG --- */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th { background-color: #f8f9fa; text-align: left; padding: 12px; font-weight: bold; border-bottom: 2px solid #eee; color: #555; }
+        td { padding: 15px 12px; border-bottom: 1px solid #eee; vertical-align: middle; }
+
+        .prod-info { display: flex; align-items: center; gap: 15px; }
+        .prod-info img { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid #e0e0e0; }
+        .prod-name { font-weight: bold; font-size: 16px; color: #111; }
+        .prod-meta { font-size: 12px; color: #777; margin-top: 4px; }
+
+        .price-text { color: #333; font-weight: 500; }
+        .total-text { color: #d70018; font-weight: bold; }
+
+        /* --- PHẦN TỔNG TIỀN & ĐIỀU HƯỚNG --- */
+        .cart-summary { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; padding-top: 20px; border-top: 2px solid #eee; }
+        .final-total { font-size: 20px; font-weight: bold; }
+        .final-total span { color: #d70018; font-size: 26px; margin-left: 10px; }
+
+        .btn-group { display: flex; gap: 15px; }
+        .btn { padding: 13px 25px; font-size: 16px; font-weight: bold; border-radius: 4px; cursor: pointer; text-decoration: none; transition: all 0.2s; border: none; }
+        
+        .btn-continue { background-color: #fff; color: #0052cc; border: 1px solid #0052cc; }
+        .btn-continue:hover { background-color: #e6f0ff; }
+        
+        .btn-checkout { background-color: #fd6e1d; color: white; }
+        .btn-checkout:hover { background-color: #e0560d; }
+
+        footer { background: #0052cc; padding: 15px 0; text-align: center; color: #fff; font-size: 14px; margin-top: 60px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-banner">
+        <h2 class="banner-logo">TECNO-IP PREMIUM STORE</h2>
+    </div>
+
+    <div class="container">
+        <div class="cart-page-wrapper">
+            <h1>CHI TIẾT GIỎ HÀNG ĐÃ CHỌN</h1>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Giá bán</th>
+                        <th style="text-align: center;">Số lượng</th>
+                        <th style="text-align: right;">Tạm tính</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-table-body">
+                    </tbody>
+            </table>
+
+            <div class="cart-summary">
+                <div class="final-total">TỔNG TIỀN THANH TOÁN: <span id="cart-page-total">0đ</span></div>
+                
+                <div class="btn-group">
+                    <a href="index.html" class="btn btn-continue">❮ Tiếp tục mua hàng</a>
+                    <button onclick="goToCheckoutForm()" class="btn btn-checkout">Xác nhận & Nhập thông tin ❯</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 TECNO-IP Store - Hệ thống quản lý giỏ hàng an toàn</p>
+    </footer>
+
+    <script>
+        // Tự động tải dữ liệu khi trang được mở lên
+        window.onload = function() {
+            const savedCart = JSON.parse(localStorage.getItem('fullCart'));
+            const tbody = document.getElementById('cart-table-body');
+            let grandTotal = 0;
+
+            if (!savedCart || savedCart.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 40px; color: #888; font-size: 16px;">Giỏ hàng trống. Vui lòng quay lại trang chủ chọn sản phẩm!</td></tr>`;
+                document.getElementById('cart-page-total').innerText = "0đ";
+                return;
+            }
+
+            tbody.innerHTML = ""; // Xóa dữ liệu cũ
+
+            savedCart.forEach(item => {
+                let itemTotal = item.price * item.qty;
+                grandTotal += itemTotal;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div class="prod-info">
+                                <img src="${item.imgUrl}" alt="${item.name}">
+                                <div>
+                                    <div class="prod-name">${item.name}</div>
+                                    <div class="prod-meta">Cấu hình: ${item.capacity} | Màu: ${item.color}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="price-text">${item.price.toLocaleString('vi-VN')}đ</td>
+                        <td style="text-align: center; font-weight: bold;">${item.qty}</td>
+                        <td style="text-align: right;" class="total-text">${itemTotal.toLocaleString('vi-VN')}đ</td>
+                    </tr>
+                `;
+            });
+
+            // Hiển thị tổng tiền tổng cộng
+            document.getElementById('cart-page-total').innerText = grandTotal.toLocaleString('vi-VN') + "đ";
+        };
+
+        // Hàm xử lý điều hướng thông minh sang trang nhập thông tin cá nhân
+        function goToCheckoutForm() {
+            const savedCart = JSON.parse(localStorage.getItem('fullCart'));
+            if (!savedCart || savedCart.length === 0) return;
+
+            // Lấy sản phẩm cuối cùng trong danh sách để làm căn cứ điều hướng giống logic cũ của bạn
+            let finalProduct = savedCart[savedCart.length - 1];
+
+            // Đồng bộ định dạng "tempOrder" để trang nhập thông tin cá nhân nhận biết thông tin sản phẩm
+            const orderData = {
+                productName: finalProduct.name,
+                capacity: finalProduct.capacity,
+                color: finalProduct.color,
+                price: finalProduct.price.toLocaleString('vi-VN') + "đ",
+                qty: finalProduct.qty.toString()
+            };
+
+            localStorage.setItem('tempOrder', JSON.stringify(orderData));
+
+            // Kiểm tra tên để điều hướng chính xác
+            if (finalProduct.name.includes("Camon 50")) {
+                window.location.href = "TT Camon 50.html";
+            } else if (finalProduct.name.includes("Pova 7")) {
+                window.location.href = "TT Pova 7.html";
+            } else {
+                window.location.href = "TT gio-hang.html";
+            }
+        }
+    </script>
+</body>
+</html>
